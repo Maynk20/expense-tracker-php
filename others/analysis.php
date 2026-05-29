@@ -356,18 +356,21 @@ $basePath = '../';
                     <span class="logo">₹</span>
                     <span class="logo-text">Expense Tracker</span>
                </div>
-               <div class="nav-right nav-right-gap">
-                    <a href="../index.php" class="nav-link"><i class="bi bi-arrow-left"></i> <span>Tracker</span></a>
-                    <span class="date-chip"><i class="bi bi-calendar3"></i> <?php echo e($today); ?></span>
+               <div class="nav-right">
+                    <a href="../index.php" class="nav-chip"><i class="bi bi-arrow-left"></i><span>Tracker</span></a>
+                    <span class="date-chip"><i class="bi bi-calendar3"></i><?php echo e($today); ?></span>
                </div>
           </div>
      </nav>
 
      <!-- ── Analysis Header Bar ── -->
      <section class="balance-bar">
-          <div class="balance-inner analysis-hero">
+          <div class="balance-inner">
                <div class="bal-main">
-                    <span class="bal-label">Expense Analysis · <?php echo e($periodLabel); ?></span>
+                    <div class="bal-label-row">
+                         <span class="bal-label">Net Balance</span>
+                         <span class="period-tag"><?php echo e($periodLabel); ?></span>
+                    </div>
                     <h1 class="bal-amount <?php echo $netBalance < 0 ? 'amt-red' : ''; ?>">
                          <?php echo $netBalance < 0 ? '−' : ''; ?>₹<?php echo number_format(abs($netBalance)); ?>
                     </h1>
@@ -390,6 +393,26 @@ $basePath = '../';
                     </div>
                </div>
           </div>
+          <?php if (($totalCredit + $totalDebit) > 0):
+               $flowTotal = $totalCredit + $totalDebit;
+               $inShare = ($totalCredit / $flowTotal) * 100;
+               $outShare = ($totalDebit / $flowTotal) * 100;
+          ?>
+               <div class="ratio-strip">
+                    <div class="ratio-labels">
+                         <span>Cashflow Split · <strong><?php echo number_format($inShare, 1); ?>%</strong> In</span>
+                         <span><strong><?php echo number_format($outShare, 1); ?>%</strong> Out</span>
+                    </div>
+                    <div class="ratio-track">
+                         <?php if ($inShare > 0): ?>
+                              <div class="ratio-seg-in" style="width: <?php echo round($inShare, 2); ?>%;"></div>
+                         <?php endif; ?>
+                         <?php if ($outShare > 0): ?>
+                              <div class="ratio-seg-out" style="width: <?php echo round($outShare, 2); ?>%;"></div>
+                         <?php endif; ?>
+                    </div>
+               </div>
+          <?php endif; ?>
      </section>
 
      <!-- ── Main Content ── -->
@@ -401,12 +424,12 @@ $basePath = '../';
                     <div class="filter-pills">
                          <?php
                          $presetLabels = [
-                              'all' => 'All Time',
+                              'all' => 'All',
                               '7d' => '7D',
                               '30d' => '30D',
                               '90d' => '90D',
-                              'month' => 'This Month',
-                              'year' => 'This Year',
+                              'month' => 'Month',
+                              'year' => 'Year',
                          ];
                          foreach ($presetLabels as $key => $label):
                          ?>
@@ -415,11 +438,13 @@ $basePath = '../';
                     </div>
                     <form method="get" action="analysis.php" class="custom-date-form">
                          <input type="hidden" name="range" value="custom">
-                         <input type="date" name="from" class="input input-sm" value="<?php echo e($fromDate); ?>" aria-label="From date">
-                         <span class="muted">to</span>
-                         <input type="date" name="to" class="input input-sm" value="<?php echo e($toDate); ?>" aria-label="To date">
-                         <button type="submit" class="action-btn"><i class="bi bi-funnel"></i> <span>Apply</span></button>
-                         <a href="export.php" class="action-btn" title="Export Excel"><i class="bi bi-download"></i> <span>Export</span></a>
+                         <div class="date-range-pair">
+                              <input type="date" name="from" class="input-date-sm" value="<?php echo e($fromDate); ?>" aria-label="From date">
+                              <span class="date-sep">to</span>
+                              <input type="date" name="to" class="input-date-sm" value="<?php echo e($toDate); ?>" aria-label="To date">
+                         </div>
+                         <button type="submit" class="btn-filter-apply"><i class="bi bi-funnel"></i> Apply</button>
+                         <a href="export.php" class="action-btn btn-filter-export" title="Export Excel"><i class="bi bi-download"></i> <span>Export</span></a>
                     </form>
                </div>
           </div>
@@ -438,7 +463,10 @@ $basePath = '../';
                <!-- Basic Analysis KPI Grid -->
                <section class="kpi-grid">
                     <div class="kpi-card">
-                         <span class="kpi-label"><i class="bi bi-piggy-bank"></i> Savings Rate</span>
+                         <div class="kpi-top">
+                              <span class="kpi-label">Savings Rate</span>
+                              <span class="kpi-icon <?php echo $savingsRate === null ? '' : ($savingsRate >= 0 ? 'green' : 'red'); ?>"><i class="bi bi-piggy-bank"></i></span>
+                         </div>
                          <strong class="kpi-value <?php echo $savingsRate === null ? '' : ($savingsRate >= 0 ? 'amt-green' : 'amt-red'); ?>">
                               <?php echo $savingsRate !== null ? number_format($savingsRate, 1) . '%' : 'N/A'; ?>
                          </strong>
@@ -448,19 +476,28 @@ $basePath = '../';
                     </div>
 
                     <div class="kpi-card">
-                         <span class="kpi-label"><i class="bi bi-calendar-day"></i> Avg Daily Spend</span>
+                         <div class="kpi-top">
+                              <span class="kpi-label">Avg Daily Spend</span>
+                              <span class="kpi-icon blue"><i class="bi bi-calendar-day"></i></span>
+                         </div>
                          <strong class="kpi-value">₹<?php echo number_format($avgDailySpend); ?></strong>
-                         <span class="kpi-sub">Across <?php echo $spanDays; ?> day<?php echo $spanDays === 1 ? '' : 's'; ?> (<?php echo $activeDays; ?> active)</span>
+                         <span class="kpi-sub">Over <?php echo $spanDays; ?> day<?php echo $spanDays === 1 ? '' : 's'; ?> (<?php echo $activeDays; ?> active)</span>
                     </div>
 
                     <div class="kpi-card">
-                         <span class="kpi-label"><i class="bi bi-receipt"></i> Avg Transaction</span>
+                         <div class="kpi-top">
+                              <span class="kpi-label">Avg Transaction</span>
+                              <span class="kpi-icon"><i class="bi bi-receipt"></i></span>
+                         </div>
                          <strong class="kpi-value">₹<?php echo number_format($avgTxn); ?></strong>
                          <span class="kpi-sub">In ₹<?php echo number_format($avgIncome); ?> · Out ₹<?php echo number_format($avgExpense); ?></span>
                     </div>
 
                     <div class="kpi-card">
-                         <span class="kpi-label"><i class="bi bi-arrow-down-left-circle"></i> Largest Income</span>
+                         <div class="kpi-top">
+                              <span class="kpi-label">Largest Income</span>
+                              <span class="kpi-icon green"><i class="bi bi-arrow-down-left"></i></span>
+                         </div>
                          <strong class="kpi-value amt-green">
                               <?php echo $largestCredit ? '₹' . number_format($largestCredit['amount']) : '—'; ?>
                          </strong>
@@ -470,7 +507,10 @@ $basePath = '../';
                     </div>
 
                     <div class="kpi-card">
-                         <span class="kpi-label"><i class="bi bi-arrow-up-right-circle"></i> Largest Expense</span>
+                         <div class="kpi-top">
+                              <span class="kpi-label">Largest Expense</span>
+                              <span class="kpi-icon red"><i class="bi bi-arrow-up-right"></i></span>
+                         </div>
                          <strong class="kpi-value amt-red">
                               <?php echo $largestDebit ? '₹' . number_format($largestDebit['amount']) : '—'; ?>
                          </strong>
@@ -480,7 +520,10 @@ $basePath = '../';
                     </div>
 
                     <div class="kpi-card">
-                         <span class="kpi-label"><i class="bi bi-tag"></i> Top Category</span>
+                         <div class="kpi-top">
+                              <span class="kpi-label">Top Category</span>
+                              <span class="kpi-icon"><i class="bi bi-tag"></i></span>
+                         </div>
                          <strong class="kpi-value">
                               <?php echo $topCategory ? e($topCategory['name']) : '—'; ?>
                          </strong>
@@ -495,12 +538,12 @@ $basePath = '../';
                     <div class="card insights-card">
                          <div class="card-head">
                               <h2 class="card-title"><i class="bi bi-lightbulb"></i> Key Insights</h2>
-                              <span class="muted analysis-badge">Pure PHP Analysis</span>
+                              <span class="analysis-badge">Auto Summary</span>
                          </div>
                          <div class="insights-grid">
                               <?php foreach ($insights as $ins): ?>
                                    <div class="insight-item insight-<?php echo e($ins['tone']); ?>">
-                                        <i class="bi <?php echo e($ins['icon']); ?>"></i>
+                                        <span class="insight-ico"><i class="bi <?php echo e($ins['icon']); ?>"></i></span>
                                         <p><?php echo $ins['text']; ?></p>
                                    </div>
                               <?php endforeach; ?>
@@ -523,11 +566,11 @@ $basePath = '../';
                          <div class="chart-wrap">
                               <?php
                               $svgW = 640;
-                              $svgH = 270;
-                              $padL = 58;
+                              $svgH = 265;
+                              $padL = 56;
                               $padR = 16;
-                              $padT = 18;
-                              $padB = 42;
+                              $padT = 26;
+                              $padB = 38;
                               $plotW = $svgW - $padL - $padR;
                               $plotH = $svgH - $padT - $padB;
 
@@ -535,20 +578,20 @@ $basePath = '../';
                               foreach ($monthlyChart as $m) {
                                    $maxMonthly = max($maxMonthly, $m['credit'], $m['debit']);
                               }
-                              // Round up nicely
-                              $yMax = $maxMonthly * 1.15;
+                              $yMax = $maxMonthly * 1.22;
                               $steps = 4;
                               $mCount = max(1, count($monthlyChart));
                               $slotW = $plotW / $mCount;
-                              $barW = min(28, max(6, ($slotW * 0.68) / 2));
-                              $barGap = min(6, max(2, $barW * 0.25));
+                              $barW = min(34, max(8, ($slotW * 0.62) / 2));
+                              $barGap = min(8, max(3, $barW * 0.24));
+                              $showMonthlyLabels = $mCount <= 6;
                               ?>
                               <svg viewBox="0 0 <?php echo $svgW; ?> <?php echo $svgH; ?>" class="chart-svg" role="img" aria-label="Monthly Income vs Expense Bar Chart">
                                    <?php for ($i = 0; $i <= $steps; $i++):
                                         $val = ($yMax / $steps) * $i;
                                         $y = $padT + $plotH - ($val / $yMax) * $plotH;
                                    ?>
-                                        <line x1="<?php echo $padL; ?>" y1="<?php echo round($y, 1); ?>" x2="<?php echo $svgW - $padR; ?>" y2="<?php echo round($y, 1); ?>" stroke="#ededeb" stroke-width="1" />
+                                        <line x1="<?php echo $padL; ?>" y1="<?php echo round($y, 1); ?>" x2="<?php echo $svgW - $padR; ?>" y2="<?php echo round($y, 1); ?>" stroke="<?php echo $i === 0 ? '#e5e5e2' : '#f0f0ed'; ?>" stroke-width="1" <?php echo $i === 0 ? '' : 'stroke-dasharray="3 3"'; ?> />
                                         <text x="<?php echo $padL - 8; ?>" y="<?php echo round($y + 4, 1); ?>" text-anchor="end" fill="#888888" font-size="11"><?php echo e(formatShortINR($val)); ?></text>
                                    <?php endfor; ?>
 
@@ -565,13 +608,19 @@ $basePath = '../';
                                         $hDebit = ($m['debit'] / $yMax) * $plotH;
                                         $yDebit = $padT + $plotH - $hDebit;
                                    ?>
-                                        <rect x="<?php echo round($xCredit, 1); ?>" y="<?php echo round($yCredit, 1); ?>" width="<?php echo round($barW, 1); ?>" height="<?php echo max(0, round($hCredit, 1)); ?>" rx="3" fill="#16a34a" class="svg-bar">
+                                        <rect x="<?php echo round($xCredit, 1); ?>" y="<?php echo round($yCredit, 1); ?>" width="<?php echo round($barW, 1); ?>" height="<?php echo max(0, round($hCredit, 1)); ?>" rx="4" fill="#16a34a" class="svg-bar">
                                              <title><?php echo e($m['label'] . ' · Income: ₹' . number_format($m['credit'])); ?></title>
                                         </rect>
-                                        <rect x="<?php echo round($xDebit, 1); ?>" y="<?php echo round($yDebit, 1); ?>" width="<?php echo round($barW, 1); ?>" height="<?php echo max(0, round($hDebit, 1)); ?>" rx="3" fill="#dc2626" class="svg-bar">
+                                        <?php if ($showMonthlyLabels && $m['credit'] > 0): ?>
+                                             <text x="<?php echo round($xCredit + ($barW / 2), 1); ?>" y="<?php echo round($yCredit - 6, 1); ?>" text-anchor="middle" fill="#166534" font-size="10" font-weight="600"><?php echo e(formatShortINR($m['credit'])); ?></text>
+                                        <?php endif; ?>
+                                        <rect x="<?php echo round($xDebit, 1); ?>" y="<?php echo round($yDebit, 1); ?>" width="<?php echo round($barW, 1); ?>" height="<?php echo max(0, round($hDebit, 1)); ?>" rx="4" fill="#dc2626" class="svg-bar">
                                              <title><?php echo e($m['label'] . ' · Expense: ₹' . number_format($m['debit'])); ?></title>
                                         </rect>
-                                        <text x="<?php echo round($centerX, 1); ?>" y="<?php echo $svgH - 16; ?>" text-anchor="middle" fill="#555555" font-size="11"><?php echo e($m['label']); ?></text>
+                                        <?php if ($showMonthlyLabels && $m['debit'] > 0): ?>
+                                             <text x="<?php echo round($xDebit + ($barW / 2), 1); ?>" y="<?php echo round($yDebit - 6, 1); ?>" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="600"><?php echo e(formatShortINR($m['debit'])); ?></text>
+                                        <?php endif; ?>
+                                        <text x="<?php echo round($centerX, 1); ?>" y="<?php echo $svgH - 14; ?>" text-anchor="middle" fill="#555555" font-size="11" font-weight="500"><?php echo e($m['label']); ?></text>
                                    <?php
                                         $idx++;
                                    endforeach;
@@ -589,11 +638,11 @@ $basePath = '../';
                          <div class="chart-wrap">
                               <?php
                               $lw = 640;
-                              $lh = 270;
-                              $lpL = 58;
-                              $lpR = 20;
-                              $lpT = 18;
-                              $lpB = 42;
+                              $lh = 265;
+                              $lpL = 56;
+                              $lpR = 22;
+                              $lpT = 26;
+                              $lpB = 38;
                               $lPlotW = $lw - $lpL - $lpR;
                               $lPlotH = $lh - $lpT - $lpB;
 
@@ -603,7 +652,7 @@ $basePath = '../';
                               if ($maxBal == $minBal) {
                                    $maxBal = $minBal + 100.0;
                               }
-                              $padRange = ($maxBal - $minBal) * 0.12;
+                              $padRange = ($maxBal - $minBal) * 0.14;
                               $yMinL = $minBal < 0 ? $minBal - $padRange : 0.0;
                               $yMaxL = $maxBal + $padRange;
                               $ySpanL = max(1.0, $yMaxL - $yMinL);
@@ -621,15 +670,22 @@ $basePath = '../';
                               $lastX = $coords[count($coords) - 1]['x'];
                               $areaPath = 'M ' . $firstX . ',' . round($zeroY, 1) . ' ' . implode(' ', array_map(fn($c) => 'L ' . $c['x'] . ',' . $c['y'], $coords)) . ' L ' . $lastX . ',' . round($zeroY, 1) . ' Z';
                               $lineColor = $netBalance >= 0 ? '#2563eb' : '#dc2626';
-                              $fillColor = $netBalance >= 0 ? 'rgba(37, 99, 235, 0.12)' : 'rgba(220, 38, 38, 0.10)';
-                              $labelStep = max(1, (int) ceil($pCount / 7));
+                              $gradId = 'trendGrad';
+                              $labelStep = max(1, (int) ceil($pCount / 6));
                               ?>
                               <svg viewBox="0 0 <?php echo $lw; ?> <?php echo $lh; ?>" class="chart-svg" role="img" aria-label="Net Balance Trend Graph">
+                                   <defs>
+                                        <linearGradient id="<?php echo $gradId; ?>" x1="0" y1="0" x2="0" y2="1">
+                                             <stop offset="0%" stop-color="<?php echo $lineColor; ?>" stop-opacity="0.18" />
+                                             <stop offset="100%" stop-color="<?php echo $lineColor; ?>" stop-opacity="0.01" />
+                                        </linearGradient>
+                                   </defs>
+
                                    <?php for ($i = 0; $i <= 4; $i++):
                                         $val = $yMinL + ($ySpanL / 4) * $i;
                                         $y = $lpT + $lPlotH - (($val - $yMinL) / $ySpanL) * $lPlotH;
                                    ?>
-                                        <line x1="<?php echo $lpL; ?>" y1="<?php echo round($y, 1); ?>" x2="<?php echo $lw - $lpR; ?>" y2="<?php echo round($y, 1); ?>" stroke="#ededeb" stroke-width="1" />
+                                        <line x1="<?php echo $lpL; ?>" y1="<?php echo round($y, 1); ?>" x2="<?php echo $lw - $lpR; ?>" y2="<?php echo round($y, 1); ?>" stroke="<?php echo $i === 0 ? '#e5e5e2' : '#f0f0ed'; ?>" stroke-width="1" <?php echo $i === 0 ? '' : 'stroke-dasharray="3 3"'; ?> />
                                         <text x="<?php echo $lpL - 8; ?>" y="<?php echo round($y + 4, 1); ?>" text-anchor="end" fill="#888888" font-size="11"><?php echo e(formatShortINR($val)); ?></text>
                                    <?php endfor; ?>
 
@@ -638,16 +694,24 @@ $basePath = '../';
                                    <?php endif; ?>
 
                                    <?php if ($pCount > 1): ?>
-                                        <path d="<?php echo $areaPath; ?>" fill="<?php echo $fillColor; ?>" />
+                                        <path d="<?php echo $areaPath; ?>" fill="url(#<?php echo $gradId; ?>)" />
                                         <polyline points="<?php echo $polyPoints; ?>" fill="none" stroke="<?php echo $lineColor; ?>" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+                                   <?php else: ?>
+                                        <line x1="<?php echo $lpL; ?>" y1="<?php echo $coords[0]['y']; ?>" x2="<?php echo $lw - $lpR; ?>" y2="<?php echo $coords[0]['y']; ?>" stroke="<?php echo $lineColor; ?>" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.5" />
                                    <?php endif; ?>
 
                                    <?php foreach ($coords as $i => $c): ?>
                                         <circle cx="<?php echo $c['x']; ?>" cy="<?php echo $c['y']; ?>" r="4" fill="#ffffff" stroke="<?php echo $lineColor; ?>" stroke-width="2" class="svg-dot">
                                              <title><?php echo e($c['pt']['full_date'] . ' · Balance: ₹' . number_format($c['pt']['balance']) . ' (In ₹' . number_format($c['pt']['credit']) . ', Out ₹' . number_format($c['pt']['debit']) . ')'); ?></title>
                                         </circle>
-                                        <?php if ($i === 0 || $i === $pCount - 1 || $i % $labelStep === 0): ?>
-                                             <text x="<?php echo $c['x']; ?>" y="<?php echo $lh - 16; ?>" text-anchor="middle" fill="#555555" font-size="10.5"><?php echo e($c['pt']['date']); ?></text>
+                                        <?php if ($pCount === 1): ?>
+                                             <text x="<?php echo $c['x']; ?>" y="<?php echo round($c['y'] - 10, 1); ?>" text-anchor="middle" fill="<?php echo $lineColor; ?>" font-size="11" font-weight="600"><?php echo e(formatShortINR($c['pt']['balance'])); ?></text>
+                                        <?php endif; ?>
+                                        <?php
+                                        $showTick = ($i === 0) || ($i === $pCount - 1) || ($i % $labelStep === 0 && ($pCount - 1 - $i) >= max(1, (int) floor($labelStep * 0.6)));
+                                        if ($showTick):
+                                        ?>
+                                             <text x="<?php echo $c['x']; ?>" y="<?php echo $lh - 14; ?>" text-anchor="middle" fill="#555555" font-size="10.5" font-weight="500"><?php echo e($c['pt']['date']); ?></text>
                                         <?php endif; ?>
                                    <?php endforeach; ?>
                               </svg>
@@ -677,24 +741,27 @@ $basePath = '../';
                                    $circumference = 2 * M_PI * $radius;
                                    $offset = 0.0;
                                    $colorIdx = 0;
+                                   $catCount = count($categories);
                                    ?>
                                    <svg viewBox="0 0 180 180" class="donut-svg" role="img" aria-label="Category Expense Donut Chart">
-                                        <circle cx="90" cy="90" r="<?php echo $radius; ?>" fill="none" stroke="#ededeb" stroke-width="24" />
+                                        <circle cx="90" cy="90" r="<?php echo $radius; ?>" fill="none" stroke="#f0f0ed" stroke-width="22" />
                                         <?php foreach ($categories as $catName => $catData):
                                              $fraction = $totalDebit > 0 ? ($catData['total'] / $totalDebit) : 0;
-                                             $dash = $fraction * $circumference;
+                                             $rawDash = $fraction * $circumference;
+                                             $gap = $catCount > 1 ? 2.0 : 0.0;
+                                             $dash = max(0.0, $rawDash - $gap);
                                              $color = $catColors[$colorIdx % count($catColors)];
                                              $colorIdx++;
                                         ?>
-                                             <circle cx="90" cy="90" r="<?php echo $radius; ?>" fill="none" stroke="<?php echo $color; ?>" stroke-width="24" stroke-dasharray="<?php echo round($dash, 2) . ' ' . round($circumference, 2); ?>" stroke-dashoffset="<?php echo round(-$offset, 2); ?>" transform="rotate(-90 90 90)">
+                                             <circle cx="90" cy="90" r="<?php echo $radius; ?>" fill="none" stroke="<?php echo $color; ?>" stroke-width="22" stroke-dasharray="<?php echo round($dash, 2) . ' ' . round($circumference, 2); ?>" stroke-dashoffset="<?php echo round(-$offset, 2); ?>" transform="rotate(-90 90 90)">
                                                   <title><?php echo e($catName . ': ₹' . number_format($catData['total']) . ' (' . number_format($fraction * 100, 1) . '%)'); ?></title>
                                              </circle>
                                         <?php
-                                             $offset += $dash;
+                                             $offset += $rawDash;
                                         endforeach;
                                         ?>
-                                        <text x="90" y="86" text-anchor="middle" fill="#888888" font-size="11" font-weight="500">Total Out</text>
-                                        <text x="90" y="106" text-anchor="middle" fill="#111111" font-size="15" font-weight="700"><?php echo e(formatShortINR($totalDebit)); ?></text>
+                                        <text x="90" y="84" text-anchor="middle" fill="#888888" font-size="10.5" font-weight="600" letter-spacing="0.04em">TOTAL OUT</text>
+                                        <text x="90" y="106" text-anchor="middle" fill="#111111" font-size="16" font-weight="700"><?php echo e(formatShortINR($totalDebit)); ?></text>
                                    </svg>
 
                                    <div class="cat-breakdown">
@@ -710,12 +777,12 @@ $basePath = '../';
                                                        <span class="cat-bar-label">
                                                             <i class="legend-dot" style="background: <?php echo $color; ?>;"></i>
                                                             <strong><?php echo e($catName); ?></strong>
-                                                            <span class="muted">(<?php echo $catData['count']; ?>)</span>
+                                                            <span class="muted">· <?php echo $catData['count']; ?></span>
                                                        </span>
-                                                       <span class="cat-bar-val">₹<?php echo number_format($catData['total']); ?> <span class="muted"><?php echo number_format($pct, 1); ?>%</span></span>
+                                                       <span class="cat-bar-val">₹<?php echo number_format($catData['total']); ?><span class="cat-pct"><?php echo number_format($pct, 1); ?>%</span></span>
                                                   </div>
                                                   <div class="progress-track">
-                                                       <div class="progress-fill" style="width: <?php echo round(max(1, $pct), 1); ?>%; background: <?php echo $color; ?>;"></div>
+                                                       <div class="progress-fill" style="width: <?php echo round(max(1.5, $pct), 1); ?>%; background: <?php echo $color; ?>;"></div>
                                                   </div>
                                              </div>
                                         <?php endforeach; ?>
@@ -756,7 +823,7 @@ $basePath = '../';
                                         $val = ($wYMax / 4) * $i;
                                         $y = $wpT + $wPlotH - ($val / $wYMax) * $wPlotH;
                                    ?>
-                                        <line x1="<?php echo $wpL; ?>" y1="<?php echo round($y, 1); ?>" x2="<?php echo $ww - $wpR; ?>" y2="<?php echo round($y, 1); ?>" stroke="#ededeb" stroke-width="1" />
+                                        <line x1="<?php echo $wpL; ?>" y1="<?php echo round($y, 1); ?>" x2="<?php echo $ww - $wpR; ?>" y2="<?php echo round($y, 1); ?>" stroke="<?php echo $i === 0 ? '#e5e5e2' : '#f0f0ed'; ?>" stroke-width="1" <?php echo $i === 0 ? '' : 'stroke-dasharray="3 3"'; ?> />
                                         <text x="<?php echo $wpL - 8; ?>" y="<?php echo round($y + 4, 1); ?>" text-anchor="end" fill="#888888" font-size="11"><?php echo e(formatShortINR($val)); ?></text>
                                    <?php endfor; ?>
 
@@ -768,15 +835,15 @@ $basePath = '../';
                                         $bh = ($wd['total'] / $wYMax) * $wPlotH;
                                         $by = $wpT + $wPlotH - $bh;
                                         $isPeak = $peakWeekday !== null && $wd['label'] === $peakWeekday['label'];
-                                        $fill = $isPeak ? '#111111' : '#d4d4cf';
+                                        $fill = $isPeak ? '#111111' : '#e2e2dd';
                                    ?>
-                                        <rect x="<?php echo round($bx, 1); ?>" y="<?php echo round($by, 1); ?>" width="<?php echo round($wBarW, 1); ?>" height="<?php echo max(0, round($bh, 1)); ?>" rx="4" fill="<?php echo $fill; ?>" class="svg-bar">
+                                        <rect x="<?php echo round($bx, 1); ?>" y="<?php echo round($by, 1); ?>" width="<?php echo round($wBarW, 1); ?>" height="<?php echo max(0, round($bh, 1)); ?>" rx="5" fill="<?php echo $fill; ?>" class="svg-bar">
                                              <title><?php echo e($wd['label'] . ': ₹' . number_format($wd['total']) . ' (' . $wd['count'] . ' txn' . ($wd['count'] === 1 ? '' : 's') . ')'); ?></title>
                                         </rect>
                                         <?php if ($wd['total'] > 0): ?>
-                                             <text x="<?php echo round($cx, 1); ?>" y="<?php echo round($by - 6, 1); ?>" text-anchor="middle" fill="#555555" font-size="10.5" font-weight="600"><?php echo e(formatShortINR($wd['total'])); ?></text>
+                                             <text x="<?php echo round($cx, 1); ?>" y="<?php echo round($by - 6, 1); ?>" text-anchor="middle" fill="<?php echo $isPeak ? '#111111' : '#666666'; ?>" font-size="10.5" font-weight="600"><?php echo e(formatShortINR($wd['total'])); ?></text>
                                         <?php endif; ?>
-                                        <text x="<?php echo round($cx, 1); ?>" y="<?php echo $wh - 14; ?>" text-anchor="middle" fill="<?php echo $isPeak ? '#111111' : '#555555'; ?>" font-size="11.5" font-weight="<?php echo $isPeak ? '700' : '500'; ?>"><?php echo e($wd['label']); ?></text>
+                                        <text x="<?php echo round($cx, 1); ?>" y="<?php echo $wh - 14; ?>" text-anchor="middle" fill="<?php echo $isPeak ? '#111111' : '#666666'; ?>" font-size="11.5" font-weight="<?php echo $isPeak ? '700' : '500'; ?>"><?php echo e($wd['label']); ?></text>
                                    <?php
                                         $wIdx++;
                                    endforeach;
@@ -794,16 +861,17 @@ $basePath = '../';
                     <div class="card">
                          <div class="card-head">
                               <h2 class="card-title"><i class="bi bi-table"></i> Category Summary</h2>
+                              <span class="analysis-badge"><?php echo count($categories); ?></span>
                          </div>
                          <div class="table-wrap">
-                              <table>
+                              <table class="analysis-table">
                                    <thead>
                                         <tr>
                                              <th>Category</th>
-                                             <th>Txns</th>
-                                             <th>Total</th>
-                                             <th>Avg</th>
-                                             <th>Share</th>
+                                             <th class="num">Txns</th>
+                                             <th class="num">Total</th>
+                                             <th class="num">Avg</th>
+                                             <th class="num">Share</th>
                                         </tr>
                                    </thead>
                                    <tbody>
@@ -823,10 +891,10 @@ $basePath = '../';
                                              ?>
                                                   <tr>
                                                        <td data-label="Category"><span class="cat-tag"><?php echo e($catName); ?></span></td>
-                                                       <td data-label="Txns" class="muted"><?php echo $catData['count']; ?></td>
-                                                       <td data-label="Total"><span class="amt amt-red">₹<?php echo number_format($catData['total']); ?></span></td>
-                                                       <td data-label="Avg" class="muted">₹<?php echo number_format($avgCat); ?></td>
-                                                       <td data-label="Share"><strong><?php echo number_format($share, 1); ?>%</strong></td>
+                                                       <td data-label="Txns" class="num muted"><?php echo $catData['count']; ?></td>
+                                                       <td data-label="Total" class="num"><span class="amt amt-red">₹<?php echo number_format($catData['total']); ?></span></td>
+                                                       <td data-label="Avg" class="num muted">₹<?php echo number_format($avgCat); ?></td>
+                                                       <td data-label="Share" class="num"><strong><?php echo number_format($share, 1); ?>%</strong></td>
                                                   </tr>
                                              <?php endforeach; ?>
                                         <?php endif; ?>
@@ -839,16 +907,17 @@ $basePath = '../';
                     <div class="card">
                          <div class="card-head">
                               <h2 class="card-title"><i class="bi bi-trophy"></i> Top 5 Expenses</h2>
+                              <span class="analysis-badge"><?php echo count($topExpenses); ?></span>
                          </div>
                          <div class="table-wrap">
-                              <table>
+                              <table class="analysis-table">
                                    <thead>
                                         <tr>
                                              <th>#</th>
-                                             <th>Amount</th>
-                                             <th>Date</th>
                                              <th>Remark</th>
                                              <th>Category</th>
+                                             <th>Date</th>
+                                             <th class="num">Amount</th>
                                         </tr>
                                    </thead>
                                    <tbody>
@@ -864,11 +933,11 @@ $basePath = '../';
                                         <?php else: ?>
                                              <?php foreach ($topExpenses as $i => $exp): ?>
                                                   <tr>
-                                                       <td data-label="#"><?php echo $i + 1; ?></td>
-                                                       <td data-label="Amount"><span class="amt amt-red">−₹<?php echo number_format($exp['amount']); ?></span></td>
-                                                       <td data-label="Date" class="muted"><?php echo e($exp['date']); ?></td>
-                                                       <td data-label="Remark"><?php echo e($exp['remark']); ?></td>
+                                                       <td data-label="#"><span class="rank-pill <?php echo $i === 0 ? 'top' : ''; ?>"><?php echo $i + 1; ?></span></td>
+                                                       <td data-label="Remark" class="remark-cell" title="<?php echo e($exp['remark']); ?>"><?php echo e($exp['remark']); ?></td>
                                                        <td data-label="Category"><span class="cat-tag"><?php echo e($exp['category']); ?></span></td>
+                                                       <td data-label="Date" class="muted"><?php echo e($exp['date']); ?></td>
+                                                       <td data-label="Amount" class="num"><span class="amt amt-red">−₹<?php echo number_format($exp['amount']); ?></span></td>
                                                   </tr>
                                              <?php endforeach; ?>
                                         <?php endif; ?>
