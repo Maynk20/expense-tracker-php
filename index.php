@@ -89,7 +89,8 @@ $today = date('d M Y');
                     <span class="logo">₹</span>
                     <span class="logo-text">Expense Tracker</span>
                </div>
-               <div class="nav-right">
+               <div class="nav-right nav-right-gap">
+                    <a href="others/analysis.php" class="nav-link"><i class="bi bi-bar-chart-line"></i> <span>Analysis</span></a>
                     <span class="date-chip"><i class="bi bi-calendar3"></i> <?php echo $today; ?></span>
                </div>
           </div>
@@ -210,6 +211,7 @@ $today = date('d M Y');
                     <div class="card-head">
                          <h2 class="card-title"><i class="bi bi-clock-history"></i> Transactions</h2>
                          <div class="card-actions">
+                              <a href="others/analysis.php" class="action-btn" title="Analysis"><i class="bi bi-bar-chart-line"></i> <span>Analysis</span></a>
                               <a href="others/export.php" class="action-btn" title="Export"><i class="bi bi-download"></i> <span>Export</span></a>
                               <a href="others/truncate.php" class="action-btn danger" id="truncate-btn" title="Clear All"><i class="bi bi-trash3"></i> <span>Clear</span></a>
                          </div>

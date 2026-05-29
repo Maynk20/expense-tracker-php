@@ -78,7 +78,7 @@
           </div>
      </main>
 
-     <?php include '../assets/footer.php'; ?>
+     <?php $basePath = '../'; include '../assets/footer.php'; ?>
 
 </body>
 </html>

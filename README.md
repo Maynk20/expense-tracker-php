@@ -107,6 +107,7 @@ expense-tracker/
 │   └── 📂 uploads/             # User-uploaded files (if applicable)
 │
 ├── 📂 others/
+│   ├── 📄 analysis.php         # Pure PHP analytics dashboard (charts & insights)
 │   ├── 📄 coming-soon.php      # Future features roadmap page
 │   ├── 📄 export.php           # Export transactions as .xls
 │   ├── 📄 functions.php        # Shared PHP utility functions

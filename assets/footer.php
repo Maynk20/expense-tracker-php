@@ -7,7 +7,7 @@
           </div>
           <div class="footer-coming">
                <i class="bi bi-stars"></i>
-               <p><a href="others/coming-soon.php">Coming Soon</a></p>
+               <p><a href="<?php echo isset($basePath) ? $basePath : ''; ?>others/coming-soon.php">Coming Soon</a></p>
           </div>
           <div class="footer-social">
                <a href="https://github.com/Maynk20" target="_blank" title="GitHub" aria-label="GitHub">
