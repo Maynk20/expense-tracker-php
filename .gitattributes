@@ -1,5 +1,8 @@
-# Hack hatakar sabhi .php files ko PHP dikhayein
+# Sabhi .php files ko strictly PHP count karein (Hack hatane ke liye)
 *.php linguist-language=PHP
 
-# CSS ko language bar stats se hide karein (code aur diffs normal rahenge)
-*.css linguist-detectable=false
+# Third-party aur minified files ko language stats se bahar rakhein
+*.min.css linguist-vendored
+*.min.js linguist-vendored
+*bootstrap* linguist-vendored
+assets/vendor/** linguist-vendored
