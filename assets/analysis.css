@@ -1036,3 +1036,165 @@ a {
     max-width: 65%;
   }
 }
+
+/* ── Dark Mode Overrides (Analysis Page) ───────────────── */
+[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-subtle: #1d212b;
+  --border: #262b36;
+  --border-strong: #343b49;
+  --ink: #f2f4f8;
+  --ink-secondary: #c5cbd6;
+  --ink-muted: #939cad;
+  --green: #22c55e;
+  --green-soft: rgba(34, 197, 94, 0.16);
+  --red: #f87171;
+  --red-soft: rgba(248, 113, 113, 0.16);
+  --blue: #60a5fa;
+  --blue-soft: rgba(96, 165, 250, 0.16);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .navbar {
+  background: rgba(23, 26, 33, 0.92);
+}
+
+[data-theme="dark"] .insight-item {
+  background: #1c2029;
+  border-color: var(--border);
+  color: var(--ink-secondary);
+}
+
+[data-theme="dark"] .insight-green .insight-ico {
+  background: var(--green-soft);
+  border-color: rgba(34, 197, 94, 0.3);
+  color: var(--green);
+}
+
+[data-theme="dark"] .insight-red .insight-ico {
+  background: var(--red-soft);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: var(--red);
+}
+
+[data-theme="dark"] .insight-blue .insight-ico {
+  background: var(--blue-soft);
+  border-color: rgba(96, 165, 250, 0.3);
+  color: var(--blue);
+}
+
+[data-theme="dark"] .kpi-icon.blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+[data-theme="dark"] .rank-pill.top {
+  background: #f2f4f8;
+  border-color: #f2f4f8;
+  color: #0f1115;
+}
+
+[data-theme="dark"] .chart-svg line[stroke="#f0f0ed"],
+[data-theme="dark"] .chart-svg line[stroke="#ededeb"] {
+  stroke: #262b36;
+}
+
+[data-theme="dark"] .chart-svg line[stroke="#e5e5e2"],
+[data-theme="dark"] .chart-svg line[stroke="#bbbbbb"] {
+  stroke: #3c4454;
+}
+
+[data-theme="dark"] .chart-svg text[fill="#555555"],
+[data-theme="dark"] .chart-svg text[fill="#666666"] {
+  fill: #aeb6c4;
+}
+
+[data-theme="dark"] .chart-svg text[fill="#888888"],
+[data-theme="dark"] .donut-svg text[fill="#888888"] {
+  fill: #848d9f;
+}
+
+[data-theme="dark"] .chart-svg text[fill="#111111"],
+[data-theme="dark"] .donut-svg text[fill="#111111"] {
+  fill: #f2f4f8;
+}
+
+[data-theme="dark"] .chart-svg text[fill="#166534"] {
+  fill: #4ade80;
+}
+
+[data-theme="dark"] .chart-svg text[fill="#991b1b"] {
+  fill: #fca5a5;
+}
+
+[data-theme="dark"] .chart-svg rect[fill="#e2e2dd"] {
+  fill: #323947;
+}
+
+[data-theme="dark"] .chart-svg rect[fill="#111111"] {
+  fill: #f2f4f8;
+}
+
+[data-theme="dark"] .donut-svg circle[stroke="#f0f0ed"] {
+  stroke: #262b36;
+}
+
+[data-theme="dark"] .donut-svg circle[stroke="#111111"] {
+  stroke: #e2e8f0;
+}
+
+[data-theme="dark"] .svg-dot {
+  fill: #171a21;
+}
+
+/* ── Print / PDF Report Layout ─────────────────────────── */
+@media print {
+  :root,
+  [data-theme="dark"] {
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --border: #dddddd !important;
+    --ink: #111111 !important;
+    --ink-secondary: #444444 !important;
+    --ink-muted: #666666 !important;
+    color-scheme: light !important;
+  }
+
+  .navbar,
+  .filter-card,
+  .theme-toggle,
+  .footer-social,
+  .footer-coming {
+    display: none !important;
+  }
+
+  body,
+  .balance-bar {
+    background: #ffffff !important;
+  }
+
+  .page {
+    padding: 12px 0 !important;
+    max-width: 100% !important;
+  }
+
+  .card,
+  .kpi-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .charts-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

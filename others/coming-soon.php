@@ -6,6 +6,16 @@
      <meta charset="UTF-8">
      <meta name="viewport" content="width=device-width, initial-scale=1.0">
      <title>What's Next - Expense Tracker</title>
+     <script>
+          (function () {
+               try {
+                    var t = localStorage.getItem('et-theme');
+                    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                         document.documentElement.setAttribute('data-theme', 'dark');
+                    }
+               } catch (e) {}
+          })();
+     </script>
      <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%231a1b1d'/><text x='50%25' y='56%25' font-size='18' text-anchor='middle' dominant-baseline='middle' fill='white'>₹</text></svg>">
      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
      <link rel="stylesheet" href="../assets/styles.css">
@@ -20,7 +30,10 @@
                     <span class="brand-name">Expense Tracker</span>
                </div>
                <div class="nav-right">
-                    <a href="../index.php" class="nav-link active"><i class="bi bi-arrow-left"></i> Back to Tracker</a>
+                    <a href="../index.php" class="nav-chip"><i class="bi bi-arrow-left"></i><span>Tracker</span></a>
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                         <i class="bi bi-moon-stars"></i>
+                    </button>
                </div>
           </div>
      </nav>
@@ -79,6 +92,31 @@
      </main>
 
      <?php $basePath = '../'; include '../assets/footer.php'; ?>
+
+     <script>
+          (function () {
+               function syncIcon() {
+                    var b = document.getElementById('themeToggle');
+                    if (!b) return;
+                    var d = document.documentElement.getAttribute('data-theme') === 'dark';
+                    b.innerHTML = d ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+                    b.title = d ? 'Switch to light mode' : 'Switch to dark mode';
+               }
+               syncIcon();
+               var btn = document.getElementById('themeToggle');
+               if (btn) btn.addEventListener('click', function () {
+                    var d = document.documentElement.getAttribute('data-theme') === 'dark';
+                    if (d) {
+                         document.documentElement.removeAttribute('data-theme');
+                         try { localStorage.setItem('et-theme', 'light'); } catch (e) {}
+                    } else {
+                         document.documentElement.setAttribute('data-theme', 'dark');
+                         try { localStorage.setItem('et-theme', 'dark'); } catch (e) {}
+                    }
+                    syncIcon();
+               });
+          })();
+     </script>
 
 </body>
 </html>

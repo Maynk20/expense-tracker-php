@@ -330,6 +330,8 @@ if ($totalCount > 0) {
 }
 
 $basePath = '../';
+$exportParams = array_filter(['from' => $fromDate, 'to' => $toDate], fn($v) => $v !== '');
+$analysisExportUrl = 'export.php' . (!empty($exportParams) ? '?' . http_build_query($exportParams) : '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -339,6 +341,16 @@ $basePath = '../';
      <meta name="viewport" content="width=device-width, initial-scale=1.0">
      <meta name="description" content="Expense Tracker analytics with charts, category breakdown, and cashflow insights.">
      <title>Analysis - Expense Tracker</title>
+     <script>
+          (function () {
+               try {
+                    var t = localStorage.getItem('et-theme');
+                    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                         document.documentElement.setAttribute('data-theme', 'dark');
+                    }
+               } catch (e) {}
+          })();
+     </script>
      <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%23111'/><text x='50%25' y='56%25' font-size='18' text-anchor='middle' dominant-baseline='middle' fill='white'>₹</text></svg>">
      <link rel="preconnect" href="https://fonts.googleapis.com">
      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -360,6 +372,9 @@ $basePath = '../';
                <div class="nav-right">
                     <a href="../index.php" class="nav-chip"><i class="bi bi-arrow-left"></i><span>Tracker</span></a>
                     <span class="date-chip"><i class="bi bi-calendar3"></i><?php echo e($today); ?></span>
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                         <i class="bi bi-moon-stars"></i>
+                    </button>
                </div>
           </div>
      </nav>
@@ -445,7 +460,8 @@ $basePath = '../';
                               <input type="date" name="to" class="input-date-sm" value="<?php echo e($toDate); ?>" aria-label="To date">
                          </div>
                          <button type="submit" class="btn-filter-apply"><i class="bi bi-funnel"></i> Apply</button>
-                         <a href="export.php" class="action-btn btn-filter-export" title="Export Excel"><i class="bi bi-download"></i> <span>Export</span></a>
+                         <a href="<?php echo e($analysisExportUrl); ?>" class="action-btn btn-filter-export" title="Export CSV"><i class="bi bi-download"></i> <span>CSV</span></a>
+                         <button type="button" class="action-btn btn-filter-export" onclick="window.print()" title="Print / Save PDF"><i class="bi bi-printer"></i> <span>Print</span></button>
                     </form>
                </div>
           </div>
@@ -953,6 +969,31 @@ $basePath = '../';
      </main>
 
      <?php include '../assets/footer.php'; ?>
+
+     <script>
+          (function () {
+               function syncIcon() {
+                    var b = document.getElementById('themeToggle');
+                    if (!b) return;
+                    var d = document.documentElement.getAttribute('data-theme') === 'dark';
+                    b.innerHTML = d ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+                    b.title = d ? 'Switch to light mode' : 'Switch to dark mode';
+               }
+               syncIcon();
+               var btn = document.getElementById('themeToggle');
+               if (btn) btn.addEventListener('click', function () {
+                    var d = document.documentElement.getAttribute('data-theme') === 'dark';
+                    if (d) {
+                         document.documentElement.removeAttribute('data-theme');
+                         try { localStorage.setItem('et-theme', 'light'); } catch (e) {}
+                    } else {
+                         document.documentElement.setAttribute('data-theme', 'dark');
+                         try { localStorage.setItem('et-theme', 'dark'); } catch (e) {}
+                    }
+                    syncIcon();
+               });
+          })();
+     </script>
 
 </body>
 
