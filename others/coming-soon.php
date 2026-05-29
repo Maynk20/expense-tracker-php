@@ -8,7 +8,7 @@
      <title>What's Next - Expense Tracker</title>
      <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='10' fill='%231a1b1d'/><text x='50%25' y='56%25' font-size='18' text-anchor='middle' dominant-baseline='middle' fill='white'>₹</text></svg>">
      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-     <link rel="stylesheet" href="../assets/styless.css">
+     <link rel="stylesheet" href="../assets/styles.css">
 </head>
 
 <body>
@@ -20,7 +20,7 @@
                     <span class="brand-name">Expense Tracker</span>
                </div>
                <div class="nav-right">
-                    <a href="index.php" class="nav-link active"><i class="bi bi-arrow-left"></i> Back to Tracker</a>
+                    <a href="../index.php" class="nav-link active"><i class="bi bi-arrow-left"></i> Back to Tracker</a>
                </div>
           </div>
      </nav>

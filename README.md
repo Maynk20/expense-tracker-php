@@ -103,8 +103,7 @@ expense-tracker/
 │
 ├── 📂 assets/
 │   ├── 📄 footer.php           # Reusable footer component
-│   ├── 📄 styles.css           # Main application stylesheet (1020 lines)
-│   ├── 📄 styless.css          # Coming Soon page stylesheet
+│   ├── 📄 styles.css           # Unified application stylesheet (incl. Coming Soon page)
 │   └── 📂 uploads/             # User-uploaded files (if applicable)
 │
 ├── 📂 others/
