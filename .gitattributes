@@ -1,2 +1,5 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Hack hatakar sabhi .php files ko PHP dikhayein
+*.php linguist-language=PHP
+
+# CSS ko language bar stats se hide karein (code aur diffs normal rahenge)
+*.css linguist-detectable=false
